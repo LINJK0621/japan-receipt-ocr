@@ -5,34 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>日本收據智慧辨識系統 (免/付費雙模版)</title>
     <style>
-        body { font-family: "Helvetica Neue", Arial, sans-serif; max-width: 1200px; margin: 20px auto; padding: 20px; background-color: #f4f6f9; color: #333; }
-        h2 { color: #1a1a1a; text-align: center; }
-        .config-area { background-color: #fff; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 5px solid #007bff; }
-        .config-area input { width: 45%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; margin-right: 15px; }
-        .mode-select { padding: 9px; border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; border: 1px solid #ccc; background-color: #fff; }
-        .upload-area { border: 3px dashed #0056b3; padding: 40px; text-align: center; cursor: pointer; margin-bottom: 20px; background-color: #fff; border-radius: 10px; font-size: 18px; font-weight: bold; transition: 0.3s; }
-        .upload-area.dragover { background-color: #e9f2ff; border-color: #28a745; }
-        .btn-container { margin: 20px 0; text-align: right; }
-        .btn { background-color: #28a745; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .btn:disabled { background-color: #bbb; cursor: not-allowed; box-shadow: none; }
-        .table-responsive { overflow-x: auto; background-color: #fff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        * { box-sizing: border-box; border-radius: 0 !important; }
+        body { font-family: "Noto Sans TC", "Helvetica Neue", Arial, sans-serif; max-width: 1150px; margin: 0 auto; padding: 48px 24px 80px; background-color: #EAEAE2; color: #141414; }
+        .file-badge { display: inline-block; background: #FF4D00; color: #fff; font-family: monospace; font-size: 11px; letter-spacing: .15em; padding: 4px 10px; border: 2px solid #141414; margin-bottom: 12px; }
+        h2 { color: #141414; text-align: left; font-size: 38px; font-weight: 900; margin: 0 0 6px; line-height: 1.2; }
+        .subtitle { font-family: monospace; font-size: 12px; letter-spacing: .15em; color: #525B6B; margin-bottom: 32px; }
+        .config-area { background-color: #F5F5ED; padding: 28px; margin-bottom: 28px; border: 2px solid #141414; box-shadow: 8px 8px 0 #141414; }
+        .config-area label { font-family: monospace; font-size: 12px; letter-spacing: .12em; color: #525B6B; }
+        .config-area input { width: 100%; padding: 12px; border: 2px solid #141414; background: #fff; font-size: 14px; margin: 8px 0 16px; }
+        .mode-select { width: 100%; padding: 12px; border: 2px solid #141414; background: #fff; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        .upload-area { border: 2px dashed #141414; background-color: #F5F5ED; padding: 44px 20px; text-align: center; cursor: pointer; margin-bottom: 24px; font-size: 18px; font-weight: 900; transition: .2s; }
+        .upload-area:hover { background-color: #fff; }
+        .upload-area.dragover { background-color: #FFE3D6; border-color: #FF4D00; }
+        .btn-container { margin: 20px 0; text-align: right; display: flex; gap: 14px; flex-wrap: wrap; }
+        .btn { flex: 1; background-color: #FF4D00; color: #fff; padding: 14px 20px; border: 2px solid #141414; cursor: pointer; font-family: monospace; font-size: 14px; font-weight: bold; letter-spacing: .08em; box-shadow: 5px 5px 0 #141414; transition: .15s; }
+        .btn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #141414; }
+        .btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #141414; }
+        .btn:disabled { background-color: #D8D8CE; color: #8A8A80; cursor: not-allowed; box-shadow: 5px 5px 0 #B9B9AC; }
+        #camera-capture-btn { background-color: #141414; box-shadow: 5px 5px 0 #FF4D00; }
+        #camera-capture-btn:disabled { background-color: #D8D8CE; color: #8A8A80; box-shadow: 5px 5px 0 #B9B9AC; }
+        #camera-close-btn { background-color: #F5F5ED; color: #141414; }
+        #camera-close-btn:disabled { background-color: #D8D8CE; color: #8A8A80; }
+        #camera-video { border: 2px solid #141414; box-shadow: 8px 8px 0 #141414; background: #000; }
+        .table-responsive { overflow-x: auto; background-color: #F5F5ED; border: 2px solid #141414; box-shadow: 8px 8px 0 #141414; }
         table { width: 100%; border-collapse: collapse; text-align: left; min-width: 950px; }
-        th, td { border-bottom: 1px solid #eee; padding: 14px; font-size: 14px; vertical-align: top; }
-        th { background-color: #007bff; color: white; font-weight: 600; }
-        tr:hover { background-color: #f8f9fa; }
-        #status-container { margin: 15px 0; padding: 15px; background: #e9ecef; border-radius: 6px; border-left: 5px solid #007bff; }
-        .progress-bar-container { height: 8px; background-color: #ddd; border-radius: 4px; margin-top: 10px; overflow: hidden; }
-        .progress-bar { height: 100%; background-color: #28a745; width: 0%; transition: width 0.3s; }
-        .item-list { margin: 0; padding-left: 18px; font-size: 13px; color: #555; }
-        .receipt-img { max-width: 80px; max-height: 120px; border-radius: 4px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .tip-area { font-size: 12px; font-weight: bold; margin-top: 8px; transition: 0.2s; }
-        .free-tip { color: #e65100; }
-        .paid-tip { color: #2e7d32; }
+        th, td { border-bottom: 1px solid #141414; padding: 14px; font-size: 14px; vertical-align: top; }
+        th { background-color: #141414; color: #fff; font-family: monospace; font-size: 11px; letter-spacing: .12em; font-weight: bold; }
+        tr:hover td { background-color: #fff; }
+        #status-container { margin: 20px 0; padding: 16px 20px; background: #F5F5ED; border: 2px solid #141414; border-left: 8px solid #FF4D00; font-size: 14px; }
+        .progress-bar-container { height: 10px; background-color: #D8D8CE; border: 2px solid #141414; margin-top: 12px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #FF4D00; width: 0%; transition: width .3s; }
+        .item-list { margin: 0; padding-left: 18px; font-size: 13px; color: #525B6B; }
+        .receipt-img { max-width: 80px; max-height: 120px; border: 2px solid #141414; cursor: pointer; }
+        .tip-area { font-size: 12px; font-weight: bold; margin-top: 12px; font-family: monospace; letter-spacing: .05em; }
+        .free-tip { color: #FF4D00; }
+        .paid-tip { color: #141414; }
+        mark { background-color: #FF4D00 !important; color: #fff; padding: 2px 8px; font-weight: bold; }
+        @media (max-width: 640px) { h2 { font-size: 28px; } .config-area { padding: 20px; } .btn { flex: 1 1 100%; } }
     </style>
 </head>
 <body>
 
-    <h2>🇯🇵 日本旅遊收據智慧辨識系統 (免/付費雙模自由切換版)</h2>
+    <div class="file-badge">TOOL 01 / RECEIPT OCR</div>
+    <h2>日本收據智慧辨識</h2>
+    <div class="subtitle">// JAPAN RECEIPT OCR SYSTEM</div>
     
     <div class="config-area">
         <label function="api-key">🔑 <b>API Key：</b></label>
