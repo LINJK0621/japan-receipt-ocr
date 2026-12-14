@@ -258,29 +258,43 @@
   ]
 }`;
 
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [
-                            { text: prompt },
-                            { inlineData: { mimeType: "image/jpeg", data: base64Image } }
-                        ]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json"
-                    }
-                })
-            });
+            let lastError = null;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [
+                                { text: prompt },
+                                { inlineData: { mimeType: "image/jpeg", data: base64Image } }
+                            ]
+                        }],
+                        generationConfig: {
+                            responseMimeType: "application/json"
+                        }
+                    })
+                });
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.error?.message || `HTTP 錯誤代碼: ${response.status}`);
+                if (response.ok) {
+                    const resData = await response.json();
+                    return resData.candidates[0].content.parts[0].text.trim();
+                }
+
+                const errorData = await response.json().catch(() => ({}));
+                const errorMessage = errorData.error?.message || `HTTP 錯誤代碼: ${response.status}`;
+                lastError = new Error(errorMessage);
+
+                const isRetryable = response.status === 429 || response.status === 500 || response.status === 503 || /high demand|overloaded|try again/i.test(errorMessage);
+                if (!isRetryable || attempt === 3) {
+                    throw lastError;
+                }
+
+                const waitSeconds = attempt * 5;
+                statusText.innerText = `⏳ 模型塞車中，${waitSeconds} 秒後自動重試（第 ${attempt + 1} 次）...`;
+                await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
             }
-
-            const resData = await response.json();
-            return resData.candidates[0].content.parts[0].text.trim();
+            throw lastError;
         }
 
         function appendRowToTable(data) {
