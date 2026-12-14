@@ -37,6 +37,16 @@
     <div class="config-area">
         <label function="api-key">🔑 <b>API Key：</b></label>
         <input type="password" id="api-key" placeholder="貼上您的 AI Studio 金鑰 (AIzaSy...)">
+        <br><br>
+        <label>🤖 <b>辨識模型：</b></label>
+        <select id="model-select" class="mode-select" onchange="localStorage.setItem('gemini_receipt_model', this.value)">
+            <option value="gemini-3.8-flash" selected>⭐ 推薦：Gemini 3.8 Flash（免費可用，辨識準）</option>
+            <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite（免費可用，速度快）</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen（免費可用，較新）</option>
+            <option value="gemini-4-neon">Gemini 4 Neon（需付費，辨識最強）</option>
+        </select>
+        <br><br>
+        
         
         <label>⚙️ <b>運作模式：</b></label>
         <select id="mode-select" class="mode-select" onchange="updateModeUI()">
@@ -101,6 +111,9 @@
         if (localStorage.getItem('gemini_receipt_key')) {
             apiKeyInput.value = localStorage.getItem('gemini_receipt_key');
         }
+        if (localStorage.getItem('gemini_receipt_model')) {
+            document.getElementById('model-select').value = localStorage.getItem('gemini_receipt_model');
+        }
         if (localStorage.getItem('gemini_receipt_mode')) {
             modeSelect.value = localStorage.getItem('gemini_receipt_mode');
             updateModeUI();
@@ -136,6 +149,11 @@
                 return;
             }
             localStorage.setItem('gemini_receipt_key', apiKey);
+            const selectedModel = document.getElementById('model-select').value;
+            if (currentMode === 'free' && selectedModel === 'gemini-4-neon') {
+                alert("⚠️ Gemini 4 Neon 需要付費額度，免費模式無法使用。請改選免費模型，或切換到付費模式。");
+                return;
+            }
 
             if (files.length === 0) return;
             document.getElementById('empty-row')?.remove();
@@ -209,7 +227,7 @@
 
         async function callGeminiVisionAPI(apiKey, base64Image, isFreeMode) {
             // 💡 如果是免費模式就強制切入有免費額度的舊通道，付費模式則引入新版本
-            const modelName = isFreeMode ? 'gemini-1.5-flash' : 'gemini-2.5-flash';
+            const modelName = document.getElementById('model-select').value;
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
             
             const prompt = `你現在是專業的日本發票與收據智慧記帳系統。
